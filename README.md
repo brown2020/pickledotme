@@ -22,15 +22,15 @@ AI advice for sticky situations plus pickle-themed brain-training games. Sign in
 | UI | React | ^19.3.1 |
 | Language | TypeScript | ^6.0.3 |
 | Styling | Tailwind CSS | ^4.3.3 |
-| Motion | Framer Motion | ^14.7.1 |
+| Motion | Framer Motion | ^14.9.0 |
 | State | Zustand, SWR, React context | — |
 | Auth / data | Firebase client + firebase-admin | ^13.1.0 / ^14.5.0 |
-| AI | `ai` + OpenAI, Anthropic, Google, and Mistral providers + `@ai-sdk/rsc` | ai ^7.0.156 |
+| AI | `ai` + OpenAI, Anthropic, Google, and Mistral providers + `@ai-sdk/rsc` | ai ^7.0.159 |
 | Markdown | react-markdown | ^10.1.0 |
-| Lint | ESLint + eslint-config-next | ^10.13.0 / ^16.4.3 |
+| Lint | ESLint + eslint-config-next | ^10.14.0 / ^16.4.3 |
 | Tests | Vitest | ^5.0.5 |
 
-`firebase-admin` 14 pulls `jwks-rsa` 4, which needs the `overrides` pin `"jwks-rsa": { "jose": "5.10.0" }` so Node can `require` jose. Leave that pin in place.
+`firebase-admin` 14 pulls `jwks-rsa` 4, which needs the `overrides` pin `"jwks-rsa": { "jose": "5.10.0" }` so Node can `require` jose. Leave that pin in place. `glob` is pinned to 14.0.3 because rimraf 6 still depends on glob 13, and 14.0.2+ is the patched release.
 
 No Stripe in this repo.
 
@@ -65,7 +65,7 @@ docs/OPERATIONS.md
 
 ### Prerequisites
 
-- Node.js 22 (matches CI)
+- Node.js 24.12 or newer (matches CI; `@firebase/app` and `@firebase/auth` declare `node >= 24.12.0`)
 - npm
 - A Firebase project with Auth, Firestore, and Storage, plus an Admin service account
 - At least one AI provider key to use `/pickle`
@@ -132,7 +132,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 Vitest covers auth error mapping, auth-page redirect policy, advice and score recovery, leaderboard auth, and security controls under `src/__tests__/`.
 
-GitHub Actions (`.github/workflows/ci.yml`) runs lint, typecheck, test, and build on `dev`, `main`, and pull requests, on Node 22.
+GitHub Actions (`.github/workflows/ci.yml`) runs lint, typecheck, test, and build on `dev`, `main`, and pull requests, on Node 24.
 
 ## Deployment
 
@@ -143,7 +143,7 @@ Production: [pickle.me](https://pickle.me/). Set the Firebase public and Admin v
 1. Branch from `dev`.
 2. Treat `src/proxy.ts` as a UI gate. Mutations keep server-side session checks.
 3. Run lint, typecheck, and tests before opening a PR.
-4. Keep the `jwks-rsa` / `jose` 5.10.0 override while firebase-admin 14 and jwks-rsa 4 are installed.
+4. Keep the `jwks-rsa` / `jose` 5.10.0 override while firebase-admin 14 and jwks-rsa 4 are installed. Keep the `glob` 14.0.3 pin while rimraf 6 depends on glob 13.
 5. Do not commit secrets, and do not set `ALLOW_INSECURE_DEV_AUTH` outside local dev.
 
 ## License
