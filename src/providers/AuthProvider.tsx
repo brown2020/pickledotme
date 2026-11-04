@@ -63,9 +63,15 @@ function authReducer(state: AuthState, action: AuthAction): AuthState {
   }
 }
 
-async function syncSessionCookie(user: User | null) {
+async function syncSessionCookie(
+  user: User | null,
+  controller: AbortController
+) {
   if (!user) {
-    const response = await fetch("/api/auth/session", { method: "DELETE" });
+    const response = await fetch("/api/auth/session", {
+      method: "DELETE",
+      signal: controller.signal,
+    });
     if (!response.ok) {
       throw new Error("Failed to clear session cookie");
     }
@@ -76,6 +82,7 @@ async function syncSessionCookie(user: User | null) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ idToken }),
+    signal: controller.signal,
   });
   if (!response.ok) {
     throw new Error("Failed to create session cookie");
@@ -119,10 +126,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Refresh the server session whenever Firebase restores a user. The cookie
   // lasts 7 days; the Firebase user lasts longer, so a visit must mint a new cookie.
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       void (async () => {
-        if (!active) return;
+        if (controller.signal.aborted) return;
         if (shouldPreserveAuthError(authFlowRef.current)) {
           dispatch({
             type: "sync-success",
@@ -136,8 +143,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return;
         }
         try {
-          await syncSessionCookie(currentUser);
-          if (!active) return;
+          const idToken = await currentUser.getIdToken(true);
+          if (controller.signal.aborted) return;
+          const response = await fetch("/api/auth/session", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ idToken }),
+            signal: controller.signal,
+          });
+          if (!response.ok) {
+            throw new Error("Failed to create session cookie");
+          }
+          if (controller.signal.aborted) return;
           const flow = authFlowRef.current;
           if (shouldPreserveAuthError(flow)) {
             dispatch({
@@ -152,7 +169,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             navigateAfterSession(readSafeRedirectPath() ?? "/");
           }
         } catch (error) {
-          if (!active) return;
+          if (controller.signal.aborted) return;
           dispatch({
             type: "sync-failure",
             message: mapFirebaseAuthError(
@@ -164,7 +181,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       })();
     });
     return () => {
-      active = false;
+      controller.abort();
       unsubscribe();
     };
   }, []);
@@ -174,7 +191,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const finishAuthenticatedSession = useCallback(async (user: User) => {
-    await syncSessionCookie(user);
+    await syncSessionCookie(user, new AbortController());
     dispatch({ type: "sync-success", user });
     const redirectPath = readSafeRedirectPath();
     if (redirectPath) {
@@ -300,7 +317,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       dispatch({ type: "set-error", message: null });
       await signOut(auth);
-      await syncSessionCookie(null);
+      await syncSessionCookie(null, new AbortController());
     } catch (error) {
       dispatchMappedError(
         dispatch,

@@ -18,17 +18,17 @@ AI advice for sticky situations plus pickle-themed brain-training games. Sign in
 
 | Area | Choice | package.json |
 | --- | --- | --- |
-| Framework | Next.js (App Router) | ^16.4.3 |
+| Framework | Next.js (App Router) | ^16.4.5 |
 | UI | React | ^19.3.1 |
 | Language | TypeScript | ^6.0.3 |
-| Styling | Tailwind CSS | ^4.3.3 |
-| Motion | Framer Motion | ^14.9.0 |
+| Styling | Tailwind CSS | ^4.3.4 |
+| Motion | Framer Motion | ^14.9.1 |
 | State | Zustand, SWR, React context | — |
-| Auth / data | Firebase client + firebase-admin | ^13.1.0 / ^14.5.0 |
-| AI | `ai` + OpenAI, Anthropic, Google, and Mistral providers + `@ai-sdk/rsc` | ai ^7.0.159 |
+| Auth / data | Firebase client + firebase-admin | ^13.2.0 / ^14.5.0 |
+| AI | `ai` + OpenAI, Anthropic, Google, and Mistral providers + `@ai-sdk/rsc` | ai ^7.0.162 |
 | Markdown | react-markdown | ^10.1.0 |
-| Lint | ESLint + eslint-config-next | ^10.14.0 / ^16.4.3 |
-| Tests | Vitest | ^5.0.5 |
+| Lint | ESLint + eslint-config-next | ^10.14.0 / ^16.4.5 |
+| Tests | Vitest | ^5.1.0 |
 
 `firebase-admin` 14 pulls `jwks-rsa` 4, which needs the `overrides` pin `"jwks-rsa": { "jose": "5.10.0" }` so Node can `require` jose. Leave that pin in place. `glob` is pinned to 14.0.3 because rimraf 6 still depends on glob 13, and 14.0.2+ is the patched release.
 
@@ -100,7 +100,7 @@ Copy `.env.example` to `.env.local`. Set names only in git; never commit real va
 | `NEXT_PUBLIC_APP_URL` | Canonical origin for metadata. Defaults to `https://pickle.me` |
 | `ALLOW_INSECURE_DEV_AUTH` | Local only. `true` accepts a dev session cookie when `NODE_ENV` is not production. Never set this on a deployed environment |
 
-CI supplies the `NEXT_PUBLIC_FIREBASE_*` names from Actions secrets. Provider keys are not required to build.
+CI supplies the `NEXT_PUBLIC_FIREBASE_*` names from Actions secrets on the build step only, after `npm ci`. Provider keys are not required to build. `@types/node` stays on 24.x to match the Node 24 runtime.
 
 ### Firebase
 

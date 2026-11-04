@@ -29,7 +29,7 @@ npm run start
 `npm run typecheck` is `tsc --noEmit`. `npm test` runs Vitest (`vitest run`).
 CI on `dev`/`main` runs the same lint → typecheck → test → build sequence
 (`.github/workflows/ci.yml`). See `docs/OPERATIONS.md` for failure drills and
-rollback. The verified local toolchain is Node.js 22.x with matching npm.
+rollback. The verified local toolchain is Node.js 24.x with matching npm.
 
 ESLint 10.13 and Vitest 5 are in use. TypeScript stays on 6.0.3:
 `typescript-eslint` 8.72 peers `typescript <6.1.0`, so TypeScript 7 is not

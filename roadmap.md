@@ -9,7 +9,8 @@ Punchlist after the 2026-11-02 dependency refresh on `dev`. No open GitHub issue
 
 ## Held upgrades
 
-- TypeScript 7.0.2 is the latest release. Hold at 6.0.3 until `typescript-eslint` accepts it. 8.72.1 peers `typescript >=4.8.4 <6.1.0`, and `eslint-config-next` depends on that line.
+- TypeScript 7.0.2 is the latest release. Hold at 6.0.3. TypeScript 7 has no compiler API, and `typescript-eslint` 8.72.1 still peers `typescript >=4.8.4 <6.1.0`.
+- `@types/node` stays on 24.x (`^24.19.2`) so the types match the Node 24 runtime. 26.x is newer and is intentionally not installed.
 - Keep `"jwks-rsa": { "jose": "5.10.0" }` while firebase-admin 14 and jwks-rsa 4 are installed. jose 6 is ESM-only and crashes `require('jwks-rsa')`.
 - `form-data` stays pinned at 2.5.6. 4.0.6 is a breaking major, and the override exists so a transitive install cannot pull an unpatched 2.x.
 - `http-proxy-agent` stays on the 7.x line (`^7.0.0`). `teeny-request` depends on that range; 9.x is not a drop-in.

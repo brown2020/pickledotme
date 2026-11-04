@@ -65,6 +65,6 @@ npm test
 npm run build
 ```
 
-CI on `dev` and `main` runs that sequence on Node.js 22 (`.github/workflows/ci.yml`). The Firebase web SDK declares `node >= 24.12.0`; Node 22 still loads it and npm prints `EBADENGINE`.
+CI on `dev` and `main` runs that sequence on Node.js 24 (`.github/workflows/ci.yml`). The Firebase web SDK declares `node >= 24.12.0`, which matches that runtime.
 
 TypeScript 7.0 is published. `typescript-eslint` 8.72 peers `typescript <6.1.0`, so the app stays on TypeScript 6.0.3.

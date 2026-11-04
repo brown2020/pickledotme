@@ -11,7 +11,7 @@ import {
   toPublicAdviceError,
 } from "@/lib/adviceAccess";
 import { consumeRateLimit } from "@/lib/rateLimit";
-import { requireVerifiedAdviceUid } from "@/lib/requireAuth";
+import { requireVerifiedUser } from "@/lib/requireAuth";
 import { adviceChatRequestSchema, validateOrThrow } from "@/lib/validations";
 
 type ModelName =
@@ -112,9 +112,19 @@ Output format:
  * Server action to generate streaming AI advice (supports follow-ups)
  */
 export async function getAdvice(input: unknown) {
+  const gate = await requireVerifiedUser()
+    .then((uid) => ({ ok: true as const, uid }))
+    .catch((error: unknown) => ({ ok: false as const, error }));
+
+  if (!gate.ok) {
+    console.error("Advice request rejected:", gate.error);
+    const stream = createStreamableValue("");
+    stream.error(toPublicAdviceError(gate.error));
+    return stream.value;
+  }
+
   try {
-    const uid = await requireVerifiedAdviceUid();
-    await consumeRateLimit(uid, "advice");
+    await consumeRateLimit(gate.uid, "advice");
   } catch (error) {
     console.error("Advice request rejected:", error);
     const stream = createStreamableValue("");

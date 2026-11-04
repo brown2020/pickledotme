@@ -18,7 +18,7 @@ npm run build
 GitHub Actions workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
 runs `npm ci` → lint → typecheck → test → build on pushes to `dev`/`main` and on
 pull requests. Public Firebase client env names (`NEXT_PUBLIC_FIREBASE_*`) are
-wired as workflow `env` so `next build` can import client init at module load.
+wired as env on the `npm run build` step only, after `npm ci`, so `next build` can import client init at module load.
 `OPENAI_API_KEY` and other provider secrets are not required for lint/typecheck/test/build.
 
 Observed green run on `dev` at `4ce76ece23ef9ea2178ade312cb9eff8908e1b2d`:
@@ -30,8 +30,8 @@ Local vs CI vs host:
 
 | Concern | Local | CI | Host (Vercel + Firebase) |
 | --- | --- | --- | --- |
-| Node | developer machine (22.x) | Actions Node 22 | Vercel Node |
-| `NEXT_PUBLIC_FIREBASE_*` | `.env` / `.env.local` | workflow `env` (pickledotme project only) | Vercel project env |
+| Node | developer machine (24.x) | Actions Node 24 | Vercel Node |
+| `NEXT_PUBLIC_FIREBASE_*` | `.env` / `.env.local` | build step env (pickledotme project only) | Vercel project env |
 | Provider API keys (`OPENAI_API_KEY`, etc.) | `.env.local` | absent (build does not call providers) | Vercel secrets |
 | Auth/data | live Firebase project | none (unit tests mock Admin/Firestore) | live Firebase project |
 
@@ -95,7 +95,7 @@ npm run build && npm run start -- -p 3010
 
 | Config | Owner | Drift check |
 | --- | --- | --- |
-| Public Firebase client | Vercel env + `.env.example` + CI workflow `env` | Names must match `src/lib/firebaseConfig.ts`; project must be pickledotme |
+| Public Firebase client | Vercel env + `.env.example` + CI build-step env | Names must match `src/lib/firebaseConfig.ts`; project must be pickledotme |
 | Provider API keys | Vercel secrets / local `.env.local` | Never commit; CI build must not require them |
 | Quality gate commands | `package.json` scripts + `.github/workflows/ci.yml` | Keep AGENTS.md Commands in sync |
 | Runtime budget | `docs/PERFORMANCE_BUDGET.md` | Re-measure after large dependency or bundle changes |

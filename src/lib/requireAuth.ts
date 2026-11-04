@@ -24,7 +24,7 @@ export async function requireAuthenticatedSessionUid(): Promise<string> {
 }
 
 /** Advice calls the paid model APIs, so the account email must be verified. */
-export async function requireVerifiedAdviceUid(): Promise<string> {
+export async function requireVerifiedUser(): Promise<string> {
   return assertVerifiedAdviceSession(
     await getVerifiedAdviceSession(await readSessionCookie())
   );

@@ -2,8 +2,6 @@
 
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { readStreamableValue } from "@ai-sdk/rsc";
-import Image from "next/image";
-import { User } from "lucide-react";
 import { getAdvice } from "@/actions/getAdvice";
 import {
   createAdviceThread,
@@ -17,6 +15,7 @@ import {
   coerceAdviceTone,
 } from "@/lib/validations";
 import { useAuth } from "@/providers/authContext";
+import { AdviceAccountBanner } from "@/components/pickle/AdviceAccountBanner";
 import { AdviceConversation } from "@/components/pickle/AdviceConversation";
 import { AdviceForm } from "@/components/pickle/AdviceForm";
 import { AdviceHistory } from "@/components/pickle/AdviceHistory";
@@ -323,55 +322,24 @@ export function PickleContent() {
     }
   };
 
+  const handleResendVerification = () => {
+    void sendVerificationEmail()
+      .then((sent) => {
+        if (sent) setVerificationSent(true);
+      })
+      .catch(() => {
+        // sendVerificationEmail already stores the failure on auth state.
+      });
+  };
+
   return (
     <PickleLayout>
       {user ? (
-        <div className="mb-8 flex items-center gap-3 rounded-xl bg-slate-50 p-4 dark:bg-slate-800/50">
-          {user.photoURL ? (
-            <Image
-              src={user.photoURL}
-              alt={user.displayName || "User"}
-              width={48}
-              height={48}
-              className="rounded-full ring-2 ring-emerald-500/20"
-            />
-          ) : (
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-900/50">
-              <User className="h-6 w-6 text-emerald-600 dark:text-emerald-400" />
-            </div>
-          )}
-          <div>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              Getting advice as
-            </p>
-            <p className="font-semibold text-slate-900 dark:text-white">
-              {user.displayName || "Player"}
-            </p>
-          </div>
-        </div>
-      ) : null}
-      {user && !user.emailVerified ? (
-        <div
-          role="status"
-          className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
-        >
-          <p>
-            {EMAIL_VERIFICATION_REQUIRED} Check your inbox, then reload this page.
-          </p>
-          <button
-            type="button"
-            className="mt-3 font-semibold underline"
-            onClick={() => {
-              void sendVerificationEmail().then((sent) => {
-                if (sent) setVerificationSent(true);
-              });
-            }}
-          >
-            {verificationSent
-              ? "Verification email sent"
-              : "Resend verification email"}
-          </button>
-        </div>
+        <AdviceAccountBanner
+          user={user}
+          verificationSent={verificationSent}
+          onResendVerification={handleResendVerification}
+        />
       ) : null}
 
       <div className="grid gap-8 lg:grid-cols-[320px_1fr]">
