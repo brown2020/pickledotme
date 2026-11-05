@@ -24,9 +24,10 @@ function LetterTile({
       type="button"
       layout
       initial={{ scale: 0.8, rotate: -10, opacity: 0 }}
-      animate={{ 
-        scale: 1, 
+      animate={{
+        scale: 1,
         rotate: 0,
+        opacity: 1,
         backgroundColor: showCorrect ? "#10b981" : undefined,
       }}
       exit={{ scale: 0.8, rotate: 10, opacity: 0 }}

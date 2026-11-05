@@ -37,7 +37,7 @@ function PickleButton({ pickle, onClick }: { pickle: PopPickle; onClick: () => v
     <m.button
       type="button"
       initial={{ scale: 0.8, rotate: -180, opacity: 0 }}
-      animate={{ scale: 1, rotate: 0 }}
+      animate={{ scale: 1, rotate: 0, opacity: 1 }}
       exit={{ scale: 0.8, rotate: 180, opacity: 0 }}
       whileHover={{ scale: 1.1 }}
       whileTap={{ scale: 0.9 }}
