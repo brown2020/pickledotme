@@ -2,11 +2,9 @@
 
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import * as m from "framer-motion/m";
 import { Button } from "@/components/ui";
 import { ArrowLeft } from "lucide-react";
 import { GameId } from "@/config/games";
-import { scaleIn } from "@/components/PageTransition";
 import { PageBackground } from "@/components/layout/page/PageBackground";
 import { LeaderboardTable } from "@/components/shared/LeaderboardTable";
 
@@ -55,23 +53,20 @@ export function GameContent({ gameId }: GameContentProps) {
   return (
     <PageBackground variant="default-with-padding" className="py-8">
       <div className="max-w-4xl mx-auto">
-        {/* Back button */}
-        <m.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-        >
+        {/* Back button. CSS classes instead of motion style attributes so
+            server HTML does not trip style-src. */}
+        <div className="animate-slide-in-left">
           <Link href="/games" className="inline-block mb-6">
             <Button variant="ghost" size="sm" className="gap-2">
               <ArrowLeft className="w-4 h-4" />
               Back to Games
             </Button>
           </Link>
-        </m.div>
+        </div>
 
-        {/* Game Component */}
-        <m.div variants={scaleIn} initial="initial" animate="animate">
+        <div className="animate-scale-in">
           <GameComponent />
-        </m.div>
+        </div>
 
         <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800">
           <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">

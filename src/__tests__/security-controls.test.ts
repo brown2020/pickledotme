@@ -148,11 +148,24 @@ describe("client score bounds", () => {
 describe("production content security policy", () => {
   it("uses a nonce and does not allow unsafe-eval or unsafe-inline scripts", () => {
     const policy = buildContentSecurityPolicy("noncevalue", false);
+    const directives = Object.fromEntries(
+      policy.split(";").map((part) => {
+        const [name, ...rest] = part.trim().split(" ");
+        return [name, rest.join(" ")];
+      })
+    );
     expect(policy).toContain("'nonce-noncevalue'");
     expect(policy).toContain("'strict-dynamic'");
     expect(policy).not.toContain("'unsafe-eval'");
-    expect(policy).not.toContain("script-src 'self' 'unsafe-inline'");
-    expect(policy.split(";").some((part) => part.includes("script-src") && part.includes("'unsafe-inline'"))).toBe(false);
+    expect(directives["script-src"]).toBe(
+      "'self' 'nonce-noncevalue' 'strict-dynamic' https://apis.google.com"
+    );
+    expect(directives["script-src"]).not.toContain("'unsafe-inline'");
+    expect(directives["style-src"]).toBe(
+      "'self' 'nonce-noncevalue' https://fonts.googleapis.com"
+    );
+    expect(directives["style-src"]).not.toContain("'unsafe-inline'");
+    expect(policy).not.toContain("style-src-attr");
   });
 });
 

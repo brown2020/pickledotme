@@ -108,7 +108,7 @@ export default async function RootLayout({
     <html lang="en" className={outfit.variable} suppressHydrationWarning>
       <body className="font-sans antialiased bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
         <Script id="theme-init" nonce={nonce} strategy="beforeInteractive">{`try{var t=localStorage.getItem("pickle-theme");var d=window.matchMedia("(prefers-color-scheme: dark)").matches;if(t==="dark"||(t==="system"&&d)||(!t&&d))document.documentElement.classList.add("dark")}catch(e){}`}</Script>
-        <Providers>
+        <Providers nonce={nonce}>
           <div className="flex flex-col min-h-screen">
             <a
               href="#main-content"

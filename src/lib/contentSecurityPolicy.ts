@@ -1,6 +1,12 @@
 /**
  * Production CSP. Nonce + strict-dynamic replaces 'unsafe-inline' / 'unsafe-eval'
  * for scripts. Development still needs 'unsafe-eval' for React dev stacks.
+ *
+ * style-src keeps the same nonce and does not include 'unsafe-inline'. A nonce
+ * in that directive would ignore 'unsafe-inline', and adding it would also allow
+ * arbitrary `<style>` elements. Style elements from Next.js and from Framer
+ * Motion (via MotionConfig nonce) carry this nonce. Animated values are written
+ * through the CSSOM, which style-src does not govern.
  */
 export function buildContentSecurityPolicy(nonce: string, isDev: boolean): string {
   const scriptSrc = [

@@ -9,6 +9,11 @@ import { domAnimation, LazyMotion, MotionConfig } from "framer-motion";
 
 interface ProvidersProps {
   children: ReactNode;
+  /**
+   * Request nonce from the CSP proxy. Framer Motion stamps it on the
+   * `<style>` elements AnimatePresence injects for pop-layout exits.
+   */
+  nonce?: string;
 }
 
 /**
@@ -24,11 +29,11 @@ const swrConfig = {
  * Root providers wrapper - add all providers here
  * Suspense boundary is needed for useSearchParams in AuthProvider
  */
-export function Providers({ children }: ProvidersProps) {
+export function Providers({ children, nonce }: ProvidersProps) {
   return (
     <ErrorBoundary>
       <SWRConfig value={swrConfig}>
-        <MotionConfig reducedMotion="user">
+        <MotionConfig reducedMotion="user" nonce={nonce}>
           <LazyMotion features={domAnimation} strict>
             <ThemeProvider>
               <Suspense fallback={null}>
