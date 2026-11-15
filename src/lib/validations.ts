@@ -1,12 +1,10 @@
 import { z } from "zod";
 import { GAME_IDS, type GameId } from "@/config/games";
-
-export const ADVICE_MODEL_NAMES = [
-  "gpt-5.2",
-  "claude-sonnet-4-5",
-  "gemini-2.5-flash",
-  "mistral-large-latest",
-] as const;
+import {
+  ADVICE_MODEL_NAMES,
+  DEFAULT_ADVICE_MODEL,
+  resolveAdviceModel,
+} from "@/config/adviceModels";
 
 export const ADVICE_TONES = [
   "balanced",
@@ -16,16 +14,7 @@ export const ADVICE_TONES = [
   "funny",
 ] as const;
 
-export type AdviceModelName = (typeof ADVICE_MODEL_NAMES)[number];
 export type AdviceToneName = (typeof ADVICE_TONES)[number];
-
-export function coerceAdviceModel(
-  value: string | null | undefined
-): AdviceModelName {
-  return (ADVICE_MODEL_NAMES as readonly string[]).includes(value ?? "")
-    ? (value as AdviceModelName)
-    : "gpt-5.2";
-}
 
 export function coerceAdviceTone(
   value: string | null | undefined
@@ -49,9 +38,14 @@ export const MAX_CLIENT_SCORE: Record<GameId, number> = {
 };
 
 /**
- * Advice request validation
+ * Advice request validation. Saved threads and stale tabs may still send a retired id; resolve it to the
+ * same provider's current flagship. Unknown ids still fail the enum check.
  */
-const modelNameSchema = z.enum(ADVICE_MODEL_NAMES).default("gpt-5.2");
+const modelNameSchema = z.preprocess(
+  (value) =>
+    typeof value === "string" ? (resolveAdviceModel(value) ?? value) : value,
+  z.enum(ADVICE_MODEL_NAMES)
+);
 
 const adviceToneSchema = z.enum(ADVICE_TONES).default("balanced");
 
@@ -61,7 +55,7 @@ export const adviceRequestSchema = z.object({
     .min(10, "Please describe your situation in at least 10 characters")
     .max(5000, "Please keep your description under 5000 characters")
     .trim(),
-  modelName: modelNameSchema.optional().default("gpt-5.2"),
+  modelName: modelNameSchema.optional().default(DEFAULT_ADVICE_MODEL),
   tone: adviceToneSchema.optional().default("balanced"),
 });
 
@@ -75,7 +69,7 @@ const adviceChatMessageSchema = z.object({
 
 export const adviceChatRequestSchema = z.object({
   messages: z.array(adviceChatMessageSchema).min(1).max(20),
-  modelName: modelNameSchema.optional().default("gpt-5.2"),
+  modelName: modelNameSchema.optional().default(DEFAULT_ADVICE_MODEL),
   tone: adviceToneSchema.optional().default("balanced"),
 });
 

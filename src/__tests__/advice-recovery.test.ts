@@ -67,12 +67,12 @@ describe("createAdviceThread recovery", () => {
     const first = await createAdviceThread({
       dilemma: "Should I take the job?",
       tone: "balanced",
-      modelName: "gpt-5.2",
+      modelName: "gpt-6.1-sol",
     });
     const second = await createAdviceThread({
       dilemma: "Should I take the job?",
       tone: "balanced",
-      modelName: "gpt-5.2",
+      modelName: "gpt-6.1-sol",
     });
     expect(first).not.toEqual(second);
     expect(commit).toHaveBeenCalledTimes(2);
@@ -86,16 +86,46 @@ describe("createAdviceThread recovery", () => {
       createAdviceThread({
         dilemma: "Should I move?",
         tone: "balanced",
-        modelName: "gpt-5.2",
+        modelName: "gpt-6.1-sol",
       })
     ).rejects.toThrow(/interrupt/);
     expect(commit).toHaveBeenCalledTimes(0);
     const retry = await createAdviceThread({
       dilemma: "Should I move?",
       tone: "balanced",
-      modelName: "gpt-5.2",
+      modelName: "gpt-6.1-sol",
     });
     expect(retry).toMatch(/^thread-/);
     expect(commit).toHaveBeenCalledTimes(1);
+  });
+
+  it("stores a retired model id from a stale client as the provider's current flagship", async () => {
+    const { createAdviceThread } = await import("@/actions/adviceThreads");
+    await createAdviceThread({
+      dilemma: "Should I take the job?",
+      tone: "balanced",
+      modelName: "claude-sonnet-4-5",
+    });
+    await createAdviceThread({
+      dilemma: "Should I take the job?",
+      tone: "balanced",
+      modelName: "mistral-large-latest",
+    });
+    const savedModels = create.mock.calls
+      .map(([, data]) => (data as { modelName?: string }).modelName)
+      .filter(Boolean);
+    expect(savedModels).toEqual(["claude-opus-5-5", "gpt-6.1-sol"]);
+  });
+
+  it("rejects an unknown model id before writing", async () => {
+    const { createAdviceThread } = await import("@/actions/adviceThreads");
+    await expect(
+      createAdviceThread({
+        dilemma: "Should I take the job?",
+        tone: "balanced",
+        modelName: "not-a-model",
+      })
+    ).rejects.toThrow();
+    expect(commit).not.toHaveBeenCalled();
   });
 });

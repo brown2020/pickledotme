@@ -92,7 +92,7 @@ describe("createAdviceThread auth boundary", () => {
       createAdviceThread({
         dilemma: "I need practical help choosing between two job offers today.",
         tone: "balanced",
-        modelName: "gpt-5.2",
+        modelName: "gpt-6.1-sol",
       })
     ).rejects.toThrow(/Authentication required/i);
   });

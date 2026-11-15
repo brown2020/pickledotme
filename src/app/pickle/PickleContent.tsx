@@ -10,10 +10,8 @@ import {
   saveUserMessage,
 } from "@/actions/adviceThreads";
 import { EMAIL_VERIFICATION_REQUIRED } from "@/lib/adviceAccess";
-import {
-  coerceAdviceModel,
-  coerceAdviceTone,
-} from "@/lib/validations";
+import { coerceAdviceModel, DEFAULT_ADVICE_MODEL } from "@/config/adviceModels";
+import { coerceAdviceTone } from "@/lib/validations";
 import { useAuth } from "@/providers/authContext";
 import { AdviceAccountBanner } from "@/components/pickle/AdviceAccountBanner";
 import { AdviceConversation } from "@/components/pickle/AdviceConversation";
@@ -118,7 +116,7 @@ function userFacingAdviceError(error: unknown, fallback: string): string {
 export function PickleContent() {
   const { user, sendVerificationEmail } = useAuth();
   const threadPrefsRef = useRef<{ modelName: string; tone: AdviceTone }>({
-    modelName: "gpt-5.2",
+    modelName: DEFAULT_ADVICE_MODEL,
     tone: "balanced",
   });
   const [verificationSent, setVerificationSent] = useState(false);

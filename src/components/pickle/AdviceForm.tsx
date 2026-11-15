@@ -4,6 +4,11 @@ import { useState } from "react";
 import { Button, Textarea } from "@/components/ui";
 import { Send } from "lucide-react";
 import { adviceRequestSchema } from "@/lib/validations";
+import {
+  ADVICE_MODEL_OPTIONS,
+  DEFAULT_ADVICE_MODEL,
+  type AdviceModelName,
+} from "@/config/adviceModels";
 import type { AdviceTone } from "@/types/advice";
 
 interface AdviceFormProps {
@@ -40,7 +45,7 @@ const TEMPLATES: Array<{ label: string; value: string }> = [
 
 export function AdviceForm({ onSubmit, isLoading }: AdviceFormProps) {
   const [dilemma, setDilemma] = useState("");
-  const [modelName, setModelName] = useState<string>("gpt-5.2");
+  const [modelName, setModelName] = useState<AdviceModelName>(DEFAULT_ADVICE_MODEL);
   const [tone, setTone] = useState<AdviceTone>("balanced");
   const [error, setError] = useState<string | null>(null);
 
@@ -104,15 +109,14 @@ export function AdviceForm({ onSubmit, isLoading }: AdviceFormProps) {
           </span>
           <select
             value={modelName}
-            onChange={(e) => setModelName(e.target.value)}
+            onChange={(e) => setModelName(e.target.value as AdviceModelName)}
             className="w-full px-4 py-3 rounded-xl border-2 transition-[color,background-color,box-shadow,transform,opacity] duration-200 bg-white text-slate-900 dark:bg-slate-800 dark:text-slate-100 border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 dark:focus:border-emerald-400 disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            <option value="gpt-5.2">OpenAI: GPT‑5.2</option>
-            <option value="claude-sonnet-4-5">Anthropic: Sonnet 4.5</option>
-            <option value="gemini-2.5-flash">Google: Gemini 2.5 Flash</option>
-            <option value="mistral-large-latest">
-              Mistral: Large (latest)
-            </option>
+            {ADVICE_MODEL_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
           </select>
         </label>
       </div>
@@ -146,17 +150,14 @@ export function AdviceForm({ onSubmit, isLoading }: AdviceFormProps) {
             </span>
             <select
               value={modelName}
-              onChange={(e) => setModelName(e.target.value)}
+              onChange={(e) => setModelName(e.target.value as AdviceModelName)}
               className="w-full px-4 py-3 rounded-xl border-2 transition-[color,background-color,box-shadow,transform,opacity] duration-200 bg-white text-slate-900 dark:bg-slate-800 dark:text-slate-100 border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 dark:focus:border-emerald-400 disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              <option value="gpt-5.2">
-                OpenAI: GPT‑5.2
-              </option>
-              <option value="claude-sonnet-4-5">Anthropic: Sonnet 4.5</option>
-              <option value="gemini-2.5-flash">Google: Gemini 2.5 Flash</option>
-              <option value="mistral-large-latest">
-                Mistral: Large (latest)
-              </option>
+              {ADVICE_MODEL_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
             </select>
           </label>
         </div>

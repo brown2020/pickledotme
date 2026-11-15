@@ -4,32 +4,32 @@ import { createStreamableValue } from "@ai-sdk/rsc";
 import { ModelMessage, streamText } from "ai";
 import { openai } from "@ai-sdk/openai";
 import { google } from "@ai-sdk/google";
-import { mistral } from "@ai-sdk/mistral";
 import { anthropic } from "@ai-sdk/anthropic";
+import { xai } from "@ai-sdk/xai";
 import {
   ADVICE_UNAVAILABLE,
   toPublicAdviceError,
 } from "@/lib/adviceAccess";
+import {
+  stripUnsupportedCallSettings,
+  type AdviceCallSettings,
+  type AdviceModelName,
+} from "@/config/adviceModels";
 import { consumeRateLimit } from "@/lib/rateLimit";
 import { requireVerifiedUser } from "@/lib/requireAuth";
 import { adviceChatRequestSchema, validateOrThrow } from "@/lib/validations";
 
-type ModelName =
-  | "gpt-5.2"
-  | "claude-sonnet-4-5"
-  | "gemini-2.5-flash"
-  | "mistral-large-latest";
-
 /**
- * Get the AI model based on the model name
+ * Get the AI model based on the model name. GPT-6.1 Sol and Grok 4.7 use the
+ * Responses API, which their tool calling requires.
  */
-async function getModel(modelName: ModelName) {
+async function getModel(modelName: AdviceModelName) {
   const models = {
-    "gpt-5.2": () => openai("gpt-5.2"),
-    "claude-sonnet-4-5": () => anthropic("claude-sonnet-4-5"),
-    "gemini-2.5-flash": () => google("gemini-2.5-flash"),
-    "mistral-large-latest": () => mistral("mistral-large-latest"),
-  };
+    "gpt-6.1-sol": () => openai.responses("gpt-6.1-sol"),
+    "claude-opus-5-5": () => anthropic("claude-opus-5-5"),
+    "gemini-4-argon": () => google("gemini-4-argon"),
+    "grok-4.7": () => xai.responses("grok-4.7"),
+  } satisfies Record<AdviceModelName, () => unknown>;
 
   const modelFactory = models[modelName];
   if (!modelFactory) {
@@ -45,13 +45,15 @@ async function getModel(modelName: ModelName) {
 async function generateResponse(
   systemPrompt: string,
   messages: ModelMessage[],
-  modelName: ModelName
+  modelName: AdviceModelName,
+  callSettings: AdviceCallSettings = {}
 ) {
   const model = await getModel(modelName);
 
   // AI SDK v7+: system text goes in `instructions`, not a system message.
   const stream = createStreamableValue("");
   const result = streamText({
+    ...stripUnsupportedCallSettings(modelName, callSettings),
     model,
     instructions: systemPrompt,
     messages,
@@ -140,6 +142,6 @@ export async function getAdvice(input: unknown) {
   return generateResponse(
     getSystemPrompt(tone),
     messages as ModelMessage[],
-    modelName as ModelName
+    modelName
   );
 }
