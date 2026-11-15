@@ -84,7 +84,7 @@ export default function PrivacyPage() {
                 <strong>Firebase (Google)</strong> - Authentication and database services
               </li>
               <li>
-                <strong>AI Providers</strong> (OpenAI, Anthropic, Google, Mistral) - To generate
+                <strong>AI Providers</strong> (OpenAI, Anthropic, Google, xAI) - To generate
                 advice responses. Your prompts are sent to these services but are not used to
                 train their models.
               </li>

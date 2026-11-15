@@ -83,7 +83,7 @@ export default function AboutPage() {
             <ul className="list-disc list-inside text-slate-600 dark:text-slate-400 space-y-2">
               <li>Next.js for a responsive, server-rendered experience</li>
               <li>
-                Multiple AI providers (OpenAI, Anthropic, Google, Mistral) for
+                Multiple AI providers (OpenAI, Anthropic, Google, xAI) for
                 diverse perspectives
               </li>
               <li>Firebase for secure authentication and data storage</li>

@@ -10,7 +10,7 @@ AI advice for sticky situations plus pickle-themed brain-training games. Sign in
 - Protected areas: `/games`, `/pickle` (AI advice), `/profile`
 - Six games (`src/config/games.ts`): Sequence Pickle, Reaction Pickle, Matching Pickles, Pickle Pop, Speed Pickle, Word Pickle
 - Scores: authenticated server actions (`src/actions/scores.ts`). History and best scores are stored with `verified: false` and `source: "client"`, with per-game caps. Leaderboard reads go through the Admin SDK
-- Advice (`src/actions/getAdvice.ts`) streams from the Vercel AI SDK. Models: `gpt-5.2`, `claude-sonnet-4-5`, `gemini-2.5-flash`, `mistral-large-latest`. Tones: balanced, gentle, blunt, coach, funny. Advice requires a verified email. Threads persist via `src/actions/adviceThreads.ts`
+- Advice (`src/actions/getAdvice.ts`) streams from the Vercel AI SDK. Models (`src/config/adviceModels.ts`): `gpt-6.1-sol`, `claude-opus-5-5`, `gemini-4-argon`, `grok-4.7`. Default `gpt-6.1-sol`. Retired ids saved on older threads resolve to the same provider's current model (Mistral and Llama fall back to the default). Tones: balanced, gentle, blunt, coach, funny. Advice requires a verified email. Threads persist via `src/actions/adviceThreads.ts`
 - Quotas in Firestore (`rateLimits`): 20 advice requests per hour, 40 score saves per hour
 - Dark/light/system theme, Framer Motion, SWR score reads, Zustand settings
 
@@ -25,7 +25,7 @@ AI advice for sticky situations plus pickle-themed brain-training games. Sign in
 | Motion | Framer Motion | ^14.9.1 |
 | State | Zustand, SWR, React context | — |
 | Auth / data | Firebase client + firebase-admin | ^13.2.0 / ^14.5.0 |
-| AI | `ai` + OpenAI, Anthropic, Google, and Mistral providers + `@ai-sdk/rsc` | ai ^7.0.162 |
+| AI | `ai` + OpenAI, Anthropic, Google, and xAI providers + `@ai-sdk/rsc` | ai ^7.0.162 |
 | Markdown | react-markdown | ^10.1.0 |
 | Lint | ESLint + eslint-config-next | ^10.14.0 / ^16.4.5 |
 | Tests | Vitest | ^5.1.0 |
@@ -93,10 +93,10 @@ Copy `.env.example` to `.env.local`. Set names only in git; never commit real va
 | `FIREBASE_ADMIN_PROJECT_ID` | Admin SDK (session cookies, Firestore) |
 | `FIREBASE_ADMIN_CLIENT_EMAIL` | Admin SDK |
 | `FIREBASE_ADMIN_PRIVATE_KEY` | Admin SDK private key, with escaped newlines |
-| `OPENAI_API_KEY` | `gpt-5.2` |
-| `ANTHROPIC_API_KEY` | `claude-sonnet-4-5` |
-| `GOOGLE_GENERATIVE_AI_API_KEY` | `gemini-2.5-flash` |
-| `MISTRAL_API_KEY` | `mistral-large-latest` |
+| `OPENAI_API_KEY` | `gpt-6.1-sol` |
+| `ANTHROPIC_API_KEY` | `claude-opus-5-5` |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | `gemini-4-argon` |
+| `XAI_API_KEY` | `grok-4.7` |
 | `NEXT_PUBLIC_APP_URL` | Canonical origin for metadata. Defaults to `https://pickle.me` |
 | `ALLOW_INSECURE_DEV_AUTH` | Local only. `true` accepts a dev session cookie when `NODE_ENV` is not production. Never set this on a deployed environment |
 

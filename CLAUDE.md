@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-**Pickle.me** is an AI-powered advice platform with brain-training games. Users get guidance from multiple AI models (GPT-5.2, Claude Sonnet 4.5, Gemini 2.5 Flash, Mistral Large) and train cognitive skills with 6 pickle-themed mini-games.
+**Pickle.me** is an AI-powered advice platform with brain-training games. Users get guidance from multiple AI models (GPT-6.1 Sol, Claude Opus 5.5, Gemini 4 Argon, Grok 4.7) and train cognitive skills with 6 pickle-themed mini-games.
 
 **Live:** https://pickledotme.vercel.app/
 **License:** AGPL-3.0
@@ -86,9 +86,9 @@ npm start        # Production server
 ```bash
 # AI Providers (at least one required)
 OPENAI_API_KEY
-GOOGLE_API_KEY
 ANTHROPIC_API_KEY
-MISTRAL_API_KEY
+GOOGLE_GENERATIVE_AI_API_KEY
+XAI_API_KEY
 
 # Firebase (required)
 NEXT_PUBLIC_FIREBASE_API_KEY

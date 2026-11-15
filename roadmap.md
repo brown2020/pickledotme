@@ -20,7 +20,7 @@ Punchlist after the 2026-11-02 dependency refresh on `dev`. No open GitHub issue
 
 - Game scores are client-reported. The server caps them and stores `verified: false` / `source: "client"`. A determined client can still submit a legal score it did not earn. Server-side game simulation would be a new design.
 - Advice has no App Check. Abuse control is the verified-email gate plus 20 requests per hour.
-- Provider model ids are pinned (`gpt-5.2`, `claude-sonnet-4-5`, `gemini-2.5-flash`, `mistral-large-latest`). Change one only when that provider retires it.
+- Provider model ids are pinned (`gpt-6.1-sol`, `claude-opus-5-5`, `gemini-4-argon`, `grok-4.7`) in `src/config/adviceModels.ts`. Change one only when that provider retires it.
 - `actions/checkout@v4` and `actions/setup-node@v4` warn that their Node 20 runtime is deprecated. Bump the action major when the replacements are the documented default.
 
 CI already runs on Node 24. `@firebase/app`, `@firebase/auth`, and `@firebase/firestore` declare `node >= 24.12.0`.
