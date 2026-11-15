@@ -46,6 +46,7 @@ Shared timer, score, and save behavior lives in `useGameBase`. `endGame` reads t
 - Page: `/pickle`. Models: `gpt-6.1-sol`, `claude-opus-5-5`, `gemini-4-argon`, `grok-4.7` (default `gpt-6.1-sol`). Saved retired ids resolve through `LEGACY_ADVICE_MODEL_SUCCESSORS` and provider-family rules; unknown ids are rejected.
 - Tones: balanced, gentle, blunt, coach, funny. Follow-ups keep the thread's model and tone.
 - Provider calls require a verified session, then the advice quota (20 per hour).
+- `/pickle` sets `maxDuration = 60`. Each reply has a 50s provider deadline (`ADVICE_STREAM_TIMEOUT_MS`); a reply cut off there ends with a note, or a timeout message if no text arrived. Grok 4.7 runs at low reasoning effort to fit the deadline.
 - Provider failures are logged on the server. The client sees a generic unavailable message, the verification message, or the rate-limit message.
 - Threads are stored per user through Admin SDK actions.
 

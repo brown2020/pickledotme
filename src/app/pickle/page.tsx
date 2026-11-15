@@ -1,6 +1,9 @@
 import { Metadata } from "next";
 import { PickleContent } from "./PickleContent";
 
+// Server actions on this page (advice streaming) inherit this limit.
+export const maxDuration = 60;
+
 export const metadata: Metadata = {
   title: "Get AI Advice",
   description:

@@ -9,7 +9,10 @@ import {
   saveAssistantMessage,
   saveUserMessage,
 } from "@/actions/adviceThreads";
-import { EMAIL_VERIFICATION_REQUIRED } from "@/lib/adviceAccess";
+import {
+  ADVICE_TIMED_OUT,
+  EMAIL_VERIFICATION_REQUIRED,
+} from "@/lib/adviceAccess";
 import { coerceAdviceModel, DEFAULT_ADVICE_MODEL } from "@/config/adviceModels";
 import { coerceAdviceTone } from "@/lib/validations";
 import { useAuth } from "@/providers/authContext";
@@ -105,6 +108,7 @@ function userFacingAdviceError(error: unknown, fallback: string): string {
   if (!(error instanceof Error)) return fallback;
   if (
     error.message === EMAIL_VERIFICATION_REQUIRED ||
+    error.message === ADVICE_TIMED_OUT ||
     /too many requests/i.test(error.message) ||
     /advice service is unavailable/i.test(error.message)
   ) {

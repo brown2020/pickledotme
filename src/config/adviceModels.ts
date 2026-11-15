@@ -1,4 +1,5 @@
-import type { ToolChoice } from "ai";
+import type { JSONValue, ToolChoice } from "ai";
+import type { XaiResponsesProviderOptions } from "@ai-sdk/xai";
 
 export type AdviceProvider = "openai" | "anthropic" | "google" | "xai";
 
@@ -26,6 +27,7 @@ interface AdviceModelDefinition {
   unsupportedCallSettings: readonly AdviceCallSettingKey[];
   /** The API accepts only automatic tool choice, never a forced tool. */
   rejectsForcedToolChoice: boolean;
+  providerOptions?: Record<string, Record<string, JSONValue>>;
 }
 
 export const ADVICE_MODEL_NAMES = [
@@ -68,6 +70,11 @@ export const ADVICE_MODELS: Record<AdviceModelName, AdviceModelDefinition> = {
     gatewayId: "spacexai/grok-4.7",
     unsupportedCallSettings: ["presencePenalty", "frequencyPenalty", "stopSequences"],
     rejectsForcedToolChoice: false,
+    // Grok cannot disable reasoning and defaults to high effort, which is too
+    // slow to finish a long answer inside the advice deadline.
+    providerOptions: {
+      xai: { reasoningEffort: "low" } satisfies XaiResponsesProviderOptions,
+    },
   },
 };
 

@@ -288,6 +288,35 @@ describe("getAdvice provider wiring", () => {
     }
   });
 
+  it("requests low reasoning effort for Grok 4.7 only", async () => {
+    const { getAdvice } = await import("@/actions/getAdvice");
+    const providerOptionsByModel: Record<string, unknown> = {};
+    for (const modelName of ADVICE_MODEL_NAMES) {
+      streamText.mockClear();
+      await getAdvice({ messages, modelName });
+      providerOptionsByModel[modelName] =
+        streamText.mock.calls[0][0].providerOptions;
+    }
+    expect(providerOptionsByModel).toEqual({
+      "gpt-6.1-sol": undefined,
+      "claude-opus-5-5": undefined,
+      "gemini-4-argon": undefined,
+      "grok-4.7": { xai: { reasoningEffort: "low" } },
+    });
+  });
+
+  it("gives every model the advice deadline", async () => {
+    const { ADVICE_STREAM_TIMEOUT_MS } = await import("@/lib/adviceAccess");
+    const { getAdvice } = await import("@/actions/getAdvice");
+    for (const modelName of ADVICE_MODEL_NAMES) {
+      streamText.mockClear();
+      await getAdvice({ messages, modelName });
+      expect(streamText.mock.calls[0][0].timeout).toEqual({
+        totalMs: ADVICE_STREAM_TIMEOUT_MS,
+      });
+    }
+  });
+
   it("serves a retired saved id with the provider's current model", async () => {
     const { getAdvice } = await import("@/actions/getAdvice");
     await getAdvice({ messages, modelName: "grok-beta" });

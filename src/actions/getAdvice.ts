@@ -7,10 +7,14 @@ import { google } from "@ai-sdk/google";
 import { anthropic } from "@ai-sdk/anthropic";
 import { xai } from "@ai-sdk/xai";
 import {
+  ADVICE_STREAM_TIMEOUT_MS,
+  ADVICE_TIMED_OUT,
+  ADVICE_TRUNCATED_NOTE,
   ADVICE_UNAVAILABLE,
   toPublicAdviceError,
 } from "@/lib/adviceAccess";
 import {
+  ADVICE_MODELS,
   stripUnsupportedCallSettings,
   type AdviceCallSettings,
   type AdviceModelName,
@@ -52,11 +56,19 @@ async function generateResponse(
 
   // AI SDK v7+: system text goes in `instructions`, not a system message.
   const stream = createStreamableValue("");
+  let hitDeadline = false;
   const result = streamText({
     ...stripUnsupportedCallSettings(modelName, callSettings),
     model,
     instructions: systemPrompt,
     messages,
+    providerOptions: ADVICE_MODELS[modelName].providerOptions,
+    // On timeout the SDK aborts the provider call and ends `textStream`
+    // cleanly, so the reply closes before the function's maxDuration.
+    timeout: { totalMs: ADVICE_STREAM_TIMEOUT_MS },
+    onAbort: () => {
+      hitDeadline = true;
+    },
     onError: ({ error }) => {
       console.error("Advice provider error:", error);
       stream.error(new Error(ADVICE_UNAVAILABLE));
@@ -69,6 +81,13 @@ async function generateResponse(
       for await (const chunk of result.textStream) {
         full += chunk;
         stream.update(full);
+      }
+      if (hitDeadline && !full.trim()) {
+        stream.error(new Error(ADVICE_TIMED_OUT));
+        return;
+      }
+      if (hitDeadline) {
+        full += ADVICE_TRUNCATED_NOTE;
       }
       stream.done(full);
     } catch (error) {
