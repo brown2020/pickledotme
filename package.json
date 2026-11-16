@@ -36,7 +36,7 @@
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "eslint": "^10.14.0",
+    "eslint": "^10.15.0",
     "eslint-config-next": "^16.4.5",
     "postcss": "^8.5.32",
     "tailwindcss": "^4.3.4",
@@ -48,7 +48,7 @@
     "@grpc/grpc-js": "1.14.7",
     "@fastify/busboy": "3.2.4",
     "protobufjs": "8.8.1",
-    "fast-xml-parser": ">=5.7.0",
+    "fast-xml-parser": "^5.12.1",
     "fast-xml-builder": "1.3.1",
     "glob": "14.0.3",
     "form-data": "2.5.6",
@@ -59,6 +59,9 @@
     "rimraf": "6.1.3",
     "jwks-rsa": {
       "jose": "5.10.0"
+    },
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "^11.0.5"
     }
   },
   "allowScripts": {

@@ -31,7 +31,7 @@ CI on `dev`/`main` runs the same lint → typecheck → test → build sequence
 (`.github/workflows/ci.yml`). See `docs/OPERATIONS.md` for failure drills and
 rollback. The verified local toolchain is Node.js 24.x with matching npm.
 
-ESLint 10.13 and Vitest 5 are in use. TypeScript stays on 6.0.3:
+ESLint 10.15 and Vitest 5 are in use. TypeScript stays on 6.0.3:
 `typescript-eslint` 8.72 peers `typescript <6.1.0`, so TypeScript 7 is not
 installable with `eslint-config-next` yet. Keep the `jwks-rsa` → `jose@5.10.0`
 override while firebase-admin 14 and jwks-rsa 4 are installed.
