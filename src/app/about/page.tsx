@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Brain, MessageCircle, Trophy, Heart } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "About | Pickle.me",
+  title: "About",
   description:
     "Learn about Pickle.me - your AI-powered advice platform with brain-training games.",
 };

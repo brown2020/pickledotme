@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Terms of Service | Pickle.me",
+  title: "Terms of Service",
   description: "Terms of Service for Pickle.me - rules and guidelines for using our service.",
 };
 
