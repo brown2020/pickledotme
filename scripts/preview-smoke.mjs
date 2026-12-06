@@ -57,6 +57,15 @@ async function call(path, { method = "GET", body, token, cookies = jar, headers 
   return fetch(base + path, { method, headers: h, body: payload, redirect: "manual", signal: AbortSignal.timeout(60000) });
 }
 
+// Same-origin redirects compare as path+query; anything else stays absolute.
+function redirectOf(res) {
+  const l = res.headers.get("location");
+  if (!l) return null;
+  const u = new URL(l, base);
+  return u.origin === new URL(base).origin ? u.pathname + u.search : u.href;
+}
+const clears = (res, name) => (res.headers.getSetCookie?.() || []).some((c) => c.startsWith(`${name}=;`) && /max-age=0/i.test(c));
+
 async function apiKey() {
   if (process.env.E2E_FIREBASE_API_KEY) return process.env.E2E_FIREBASE_API_KEY;
   if (cfg.firebaseApiKey) return cfg.firebaseApiKey;
@@ -127,15 +136,32 @@ try {
     const exp = c.expect || null;
     let ok = exp ? exp.includes(res.status) : res.status < 500 && ![401, 403].includes(res.status) && !(res.status >= 300 && res.status < 400);
     if (ok && c.contains && !text.includes(c.contains)) ok = false;
-    results.push({ kind, name: c.note ? `${name} (${c.note})` : name, ok, detail: `HTTP ${res.status}${process.env.PREVIEW_SMOKE_DEBUG ? " " + text.slice(0, 140).replace(/\s+/g, " ") : ""}` });
-    if (!ok) fail(`${name} ${kind} returned ${res.status}`);
+    if (ok && c.location !== undefined && redirectOf(res) !== c.location) ok = false;
+    const at = redirectOf(res) ? ` -> ${redirectOf(res)}` : "";
+    results.push({ kind, name: c.note ? `${name} (${c.note})` : name, ok, detail: `HTTP ${res.status}${at}${process.env.PREVIEW_SMOKE_DEBUG ? " " + text.slice(0, 140).replace(/\s+/g, " ") : ""}` });
+    if (!ok) fail(`${name} ${kind} returned ${res.status}${at}`);
     if (c.signedOut !== false) {
       const out = await call(fill(c.path, vars), { method: c.method, body: fill(c.signedOutBody ?? c.body, c.signedOutBody ? { ...vars, ID_TOKEN: FORGED } : vars), cookies: gateJar, headers: fill(c.headers, vars) });
       const sexp = c.signedOut || [401, 403];
       let oko = sexp.includes(out.status);
       if (oko && c.signedOutContains && !(await out.text()).includes(c.signedOutContains)) oko = false;
-      results.push({ kind: "signed-out", name, ok: oko, detail: `HTTP ${out.status}` });
-      if (!oko) fail(`${name} signed out returned ${out.status}, expected ${sexp.join("/")}`);
+      if (oko && c.signedOutLocation !== undefined && redirectOf(out) !== c.signedOutLocation) oko = false;
+      const oat = redirectOf(out) ? ` -> ${redirectOf(out)}` : "";
+      results.push({ kind: "signed-out", name, ok: oko, detail: `HTTP ${out.status}${oat}` });
+      if (!oko) fail(`${name} signed out returned ${out.status}${oat}, expected ${sexp.join("/")}${c.signedOutLocation ? ` -> ${c.signedOutLocation}` : ""}`);
+    }
+    if (c.forgedCookie) {
+      // A well-formed but unsigned session cookie must be rejected (and cleared when configured).
+      const f = c.forgedCookie;
+      const fjar = new Map(gateJar).set(f.name, FORGED);
+      const out = await call(fill(c.path, vars), { method: c.method, body: fill(c.body, vars), cookies: fjar, headers: fill(c.headers, vars) });
+      const fexp = f.expect || [401, 403];
+      let fok = fexp.includes(out.status);
+      if (fok && f.location !== undefined && redirectOf(out) !== f.location) fok = false;
+      if (fok && f.clears && !clears(out, f.name)) fok = false;
+      const fat = redirectOf(out) ? ` -> ${redirectOf(out)}` : "";
+      results.push({ kind: "signed-out", name: `${name} with forged ${f.name}`, ok: fok, detail: `HTTP ${out.status}${fat}${f.clears ? (clears(out, f.name) ? ", cookie cleared" : ", cookie NOT cleared") : ""}` });
+      if (!fok) fail(`${name} with a forged session cookie returned ${out.status}${fat}`);
     }
   }
 } catch (e) {

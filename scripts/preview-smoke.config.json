@@ -4,5 +4,61 @@
     "body": {
       "idToken": "{{ID_TOKEN}}"
     }
-  }
+  },
+  "checks": [
+    {
+      "path": "/profile",
+      "auth": "cookie",
+      "expect": [200],
+      "contains": "Your Profile | Pickle.me",
+      "note": "proxy verified the session cookie",
+      "signedOut": [307],
+      "signedOutLocation": "/login?redirect=%2Fprofile",
+      "forgedCookie": {
+        "name": "__Host-pickle-session",
+        "expect": [307],
+        "location": "/login?redirect=%2Fprofile",
+        "clears": true
+      }
+    },
+    {
+      "path": "/games/sequence-pickle",
+      "auth": "cookie",
+      "expect": [200],
+      "contains": "Sequence Pickle | Pickle.me",
+      "note": "proxy verified the session cookie",
+      "signedOut": [307],
+      "signedOutLocation": "/login?redirect=%2Fgames%2Fsequence-pickle",
+      "forgedCookie": {
+        "name": "__Host-pickle-session",
+        "expect": [307],
+        "location": "/login?redirect=%2Fgames%2Fsequence-pickle",
+        "clears": true
+      }
+    },
+    {
+      "path": "/pickle",
+      "auth": "cookie",
+      "expect": [200],
+      "contains": "Get AI Advice | Pickle.me",
+      "note": "proxy verified the session cookie",
+      "signedOut": [307],
+      "signedOutLocation": "/login?redirect=%2Fpickle",
+      "forgedCookie": {
+        "name": "__Host-pickle-session",
+        "expect": [307],
+        "location": "/login?redirect=%2Fpickle",
+        "clears": true
+      }
+    },
+    {
+      "path": "/login",
+      "auth": "cookie",
+      "expect": [307],
+      "location": "/",
+      "note": "signed-in users are sent away from sign-in",
+      "signedOut": [200],
+      "signedOutContains": "Welcome back"
+    }
+  ]
 }
