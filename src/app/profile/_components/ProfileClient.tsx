@@ -5,12 +5,12 @@ import { User, Calendar, Mail } from "lucide-react";
 import { useAuth } from "@/providers/authContext";
 import { GameStatistics } from "@/components/profile/GameStatistics";
 import { RecentActivity } from "@/components/profile/RecentActivity";
-import { ProfileSkeleton, Card, CardContent } from "@/components/ui";
+import { ProfileSkeleton, Card, CardContent, Button } from "@/components/ui";
 import { useUserGameScores } from "@/hooks/useScores";
 
 export function ProfileClient() {
   const { user } = useAuth();
-  const { scores, isLoading } = useUserGameScores();
+  const { scores, isLoading, isError, refetch } = useUserGameScores();
 
   if (isLoading) {
     return (
@@ -66,15 +66,29 @@ export function ProfileClient() {
         </CardContent>
       </Card>
 
-      {/* Statistics */}
-      <div>
-        <GameStatistics scores={scores} />
-      </div>
+      {isError ? (
+        <div
+          role="alert"
+          className="flex flex-col items-center gap-3 rounded-xl border border-rose-200 bg-rose-50 p-6 text-center text-rose-700 dark:border-rose-800 dark:bg-rose-900/20 dark:text-rose-400"
+        >
+          <p>Failed to load your game history.</p>
+          <Button variant="outline" size="sm" onClick={() => void refetch()}>
+            Try again
+          </Button>
+        </div>
+      ) : (
+        <>
+          {/* Statistics */}
+          <div>
+            <GameStatistics scores={scores} />
+          </div>
 
-      {/* Recent Activity */}
-      <div>
-        <RecentActivity scores={scores} />
-      </div>
+          {/* Recent Activity */}
+          <div>
+            <RecentActivity scores={scores} />
+          </div>
+        </>
+      )}
     </div>
   );
 }
