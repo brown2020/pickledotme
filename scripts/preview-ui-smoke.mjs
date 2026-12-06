@@ -155,7 +155,7 @@ try {
     await page.getByText("Leaderboard", { exact: true }).first().waitFor();
     await page.locator("table").or(page.getByText("No scores yet. Be the first to play!")).first().waitFor();
     assert(await page.getByText("Failed to load leaderboard").count() === 0, "leaderboard shows 'Failed to load leaderboard'");
-    return `${assertActionsOk("/games/sequence-pickle")} (leaderboard + best-score reads), leaderboard rendered`;
+    return `${assertActionsOk("/games/sequence-pickle")} (leaderboard read), leaderboard rendered`;
   });
 
   await check("signed-in", "/pickle shows the advice account and loads history", async () => {
